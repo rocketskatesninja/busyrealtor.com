@@ -29,8 +29,12 @@ admin dashboard to manage it, without touching code.
   dashboard; drag to reorder photos, set a primary image, mark sold/pending.
 - **Interactive map search** — every listing plotted on Google Maps, filterable by
   type, price, beds/baths, square footage, and features (pool, waterfront, etc).
-- **Appointment booking** — visitors book showings from the public site; syncs to
-  Google Calendar; admins manage requests from a queue.
+- **Rich listing pages** — photo carousel, key facts, a mortgage calculator with
+  estimated monthly costs, nearby schools, healthcare, and shopping, a map and Street
+  View, the listing agent's profile, share links, and similar properties.
+- **Appointment booking** — visitors request showings from any listing; confirmations
+  email the visitor and agent and sync to Google Calendar; admins confirm or decline
+  from a queue.
 - **AI assistant (BYOK)** — bring your own Anthropic or OpenAI key. A chat-driven
   assistant in the admin dashboard that can look up and update your listings,
   messages, and appointments through tool calls, plus a visitor-facing chatbot
@@ -38,13 +42,19 @@ admin dashboard to manage it, without touching code.
 - **AI-generated listing descriptions** — draft property copy from the same
   BYOK provider instead of writing it by hand.
 - **Staff accounts** — add team members to a tenant with their own logins.
-- **Social auto-posting** — push new listings to X (Twitter) automatically.
+- **Social auto-posting** — push new and sold listings to Facebook and X (Twitter)
+  automatically.
+- **Dashboard and messages** — an action-items summary, stat cards you can
+  rearrange, charts of listings and views, and an inbox for contact-form leads.
+- **Your own mail server** — send site email through the agent's own SMTP account.
+- **Dark mode** — on the public site and the admin dashboard.
 - **Billing built in** — Stripe subscriptions (via Laravel Cashier) for Starter
   and Pro plans, 14-day free trial, no card required to start.
 - **SEO out of the box** — JSON-LD structured data, sitemap.xml, and an
   `llms.txt` for AI crawlers.
 - **Platform console** — a super-admin area for managing tenants, impersonating
-  an account for support, activity logs, and platform-wide settings.
+  an account for support, activity logs, nightly backups with restore, and
+  platform-wide settings, behind an emailed sign-in code.
 
 ## The public site
 
@@ -60,16 +70,29 @@ Every tenant gets a search-friendly listings site out of the box.
 ![Interactive map](docs/screenshots/demo-map.png)
 <p align="center"><sub>Every listing plotted on an interactive map, filterable the same way as the gallery.</sub></p>
 
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/demo-property.png" alt="Listing page"><br><sub>Listing page — photo carousel, price, share links</sub></td>
+<td width="50%"><img src="docs/screenshots/demo-property-details.png" alt="Listing details"><br><sub>Listing details — key facts, mortgage calculator, nearby places</sub></td>
+</tr>
+</table>
+
 ## The admin dashboard
 
 Manage the whole site without touching code.
 
 ![Admin dashboard](docs/screenshots/admin-dashboard.png)
 
+<p align="center"><sub>Action items up top, then stat cards you can rearrange, and charts below.</sub></p>
+
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/admin-properties.png" alt="Property management"><br><sub>Listings — add, edit, track views and status</sub></td>
-<td width="50%"><img src="docs/screenshots/admin-assistant.png" alt="AI assistant"><br><sub>AI assistant — chat-driven, can act on listings/messages/appointments</sub></td>
+<td width="50%"><img src="docs/screenshots/admin-properties.png" alt="Property management"><br><sub>Listings — status, views, and quick actions</sub></td>
+<td width="50%"><img src="docs/screenshots/admin-property-edit.png" alt="Listing editor"><br><sub>Listing editor — details, location, and photos in tabs</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/admin-appointments.png" alt="Appointments"><br><sub>Appointments — confirm or decline, email and calendar in one step</sub></td>
+<td width="50%"><img src="docs/screenshots/admin-assistant.png" alt="AI assistant"><br><sub>AI assistant — a daily briefing, and it can act on listings, messages, and appointments</sub></td>
 </tr>
 </table>
 
@@ -77,16 +100,20 @@ Manage the whole site without touching code.
 
 | | Starter | Pro |
 |---|---|---|
-| **Price** | $29/mo | $59/mo |
-| Listings | Up to 10 | Unlimited |
-| Public website & contact forms | ✓ | ✓ |
-| Admin dashboard & custom branding | ✓ | ✓ |
-| AI chatbot & assistant | — | ✓ |
+| **Price** | $29.99/mo | $59.99/mo |
+| Active listings | Up to 10 | Unlimited |
+| Public website with gallery & map | ✓ | ✓ |
+| Contact forms, lead capture & messaging | ✓ | ✓ |
+| Admin dashboard & analytics | ✓ | ✓ |
+| Custom branding & your own SMTP | ✓ | ✓ |
+| AI chatbot & assistant (Claude / OpenAI) | — | ✓ |
 | Appointment scheduling | — | ✓ |
-| Google Maps & Analytics | — | ✓ |
-| Staff accounts | — | ✓ |
+| Social auto-posting (Facebook & X) | — | ✓ |
+| Google Maps & Analytics integration | — | ✓ |
+| Staff accounts & profiles | — | ✓ |
+| Support | Email | Priority |
 
-14-day free trial, no credit card required.
+14-day free trial with full Pro features, no credit card required.
 
 ## Built with
 
