@@ -31,10 +31,11 @@ class TenantMailer
      * Configure the mailer with tenant's SMTP settings and send an HTML email.
      * Returns true on success, false on failure.
      *
+     * @param int|null $tenantId null only for platform mail that belongs to no tenant (the super admin's sign-in code)
      * @param string $template 'tenant' for agency-branded emails, 'platform' for BusyRealtor billing emails
      */
     public static function send(
-        int $tenantId,
+        ?int $tenantId,
         string $to,
         string $subject,
         string $body,
@@ -57,7 +58,7 @@ class TenantMailer
     }
 
     private static function deliver(
-        int $tenantId,
+        ?int $tenantId,
         string $to,
         string $subject,
         string $body,
@@ -73,6 +74,11 @@ class TenantMailer
         if ($template === 'platform') {
             // Platform emails (billing, trial warnings) use system-level SMTP
             self::apply(self::platformMailConfig());
+        } elseif ($tenantId === null) {
+            // Tenant mail without a tenant has no SMTP to choose and no cap to charge.
+            Log::error('TenantMailer: tenant mail sent without a tenant', ['to' => $to, 'subject' => $subject]);
+
+            return false;
         } else {
             // Tenant emails: prefer the tenant's own SMTP integration.
             // If no integration is configured, fall back to the platform
@@ -118,7 +124,7 @@ class TenantMailer
             if (!in_array($template, $allowed)) {
                 throw new \InvalidArgumentException("Invalid email template: {$template}");
             }
-            $tenant   = Tenant::find($tenantId);
+            $tenant   = $tenantId === null ? null : Tenant::find($tenantId);
             $settings = $tenant?->settings();
             $html     = view("emails.{$template}", compact('subject', 'body', 'settings', 'tenant', 'agent'))->render();
 

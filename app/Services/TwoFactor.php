@@ -48,16 +48,20 @@ class TwoFactor
             ."If you did not try to sign in, your password may be known to someone else — change it.";
 
         try {
-            TenantMailer::send(null, $user->email, 'Your sign-in code', $body, 'platform', $user->name);
-
-            return true;
+            // TenantMailer catches SMTP failures and returns false, so its answer is the
+            // answer: reporting true here would send the operator to an empty inbox.
+            $sent = TenantMailer::send(null, $user->email, 'Your sign-in code', $body, 'platform', $user->name);
         } catch (\Throwable $e) {
-            // TenantMailer swallows its own failures, so this is belt and braces. Either
-            // way the operator has artisan admin:2fa-code.
             Log::error('Two-factor code could not be sent', ['user' => $user->id, 'error' => $e->getMessage()]);
-
-            return false;
+            $sent = false;
         }
+
+        if (! $sent) {
+            // Either way the operator has artisan admin:2fa-code.
+            Log::error('Two-factor code was not delivered', ['user' => $user->id]);
+        }
+
+        return $sent;
     }
 
     /**

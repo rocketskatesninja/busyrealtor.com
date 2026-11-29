@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\TenantMailer;
 use App\Services\TwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\MakesTenants;
 use Tests\TestCase;
@@ -52,6 +56,52 @@ class TwoFactorTest extends TestCase
             ->assertRedirect("/{$tenant->slug}/admin");
 
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_the_code_is_emailed_at_sign_in_and_the_emailed_code_works(): void
+    {
+        // The other tests mint a code with issue(); this is the path a real sign-in takes.
+        // The super admin belongs to no tenant, and the mailer once refused a null tenant
+        // id, so no code was ever delivered.
+        $user = $this->superAdmin();
+        $mails = [];
+        Event::listen(MessageSent::class, function (MessageSent $e) use (&$mails) {
+            $mails[] = $e->message;
+        });
+
+        $this->pastThePassword($user);
+
+        $this->assertFalse(session()->has('error'), (string) session('error'));
+        $this->assertCount(1, $mails, 'no sign-in code was emailed');
+        $this->assertSame($user->email, $mails[0]->getTo()[0]->getAddress());
+        $text = strip_tags($mails[0]->getHtmlBody());
+        $this->assertSame(1, preg_match('/code is:\s*(\d{6})(?!\d)/', $text, $m), 'no code in the email');
+
+        $this->post('/two-factor', ['code' => $m[1]])->assertRedirect('/super-admin');
+        $this->assertAuthenticatedAs($user->fresh());
+    }
+
+    public function test_a_failed_send_is_reported_as_a_failure(): void
+    {
+        // The mailer catches SMTP errors and returns false. Saying "sent" anyway would
+        // leave the operator waiting on an inbox instead of reaching for admin:2fa-code.
+        // Production's default mailer is smtp; the test default is array, which never fails.
+        config(['mail.default' => 'smtp']);
+        SystemSetting::current()->forceFill([
+            'smtp_host' => '127.0.0.1',
+            'smtp_port' => 9,
+            'smtp_encryption' => null,
+            'smtp_username' => null,
+            'smtp_password' => null,
+            'mail_from_address' => 'noreply@example.test',
+        ])->save();
+
+        $this->assertFalse(TwoFactor::send($this->superAdmin()));
+    }
+
+    public function test_tenant_mail_without_a_tenant_is_refused(): void
+    {
+        $this->assertFalse(TenantMailer::send(null, 'someone@example.test', 'Hi', 'Body'));
     }
 
     public function test_a_correct_code_signs_the_super_admin_in(): void
