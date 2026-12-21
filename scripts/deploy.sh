@@ -78,8 +78,10 @@ step "storage"
 # Two users write backups: the web process when someone uses the console, and whoever the
 # scheduler runs as. Whichever creates this first owns it, so make it explicitly shared --
 # otherwise the first click of "Back up now" fails with a bare mkdir permission error.
+# Shared with the group the app runs in, which is whatever group owns storage/ here.
+APP_GROUP=$(stat -c '%G' storage)
 mkdir -p storage/app/backups
-chgrp -R www-data storage/app/backups 2>/dev/null || sudo -n chgrp -R www-data storage/app/backups
+chgrp -R "$APP_GROUP" storage/app/backups 2>/dev/null || sudo -n chgrp -R "$APP_GROUP" storage/app/backups
 chmod -R g+w storage/app/backups 2>/dev/null || sudo -n chmod -R g+w storage/app/backups
 ls -ld storage/app/backups
 
@@ -106,6 +108,12 @@ fi
 "$PHP" artisan route:cache -q
 "$PHP" artisan event:cache -q
 echo "route, event cached"
+
+step "permissions"
+# Everything above ran as the deploying user, so the compiled views and the caches are
+# that user's. Where the app runs as its own account, hand them back to it before the
+# services restart. On a stock install this does nothing.
+scripts/fix-permissions.sh
 
 step "services"
 sudo -n systemctl reload "$FPM" && echo "reloaded $FPM" || echo "!! could not reload $FPM -- do it by hand"
